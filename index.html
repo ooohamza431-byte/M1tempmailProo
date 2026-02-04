@@ -1,0 +1,1712 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>📧 T-Mail - Disposable Email Service</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow-x: hidden;
+        }
+        
+        body {
+            background: #0a0a0f;
+            color: #fff;
+            min-height: 100vh;
+            position: relative;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+        
+        /* Optimized Background for Mobile */
+        .background-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -2;
+            overflow: hidden;
+        }
+        
+        .grid-lines {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+            background-size: 40px 40px;
+            animation: gridMove 40s linear infinite;
+        }
+        
+        @keyframes gridMove {
+            0% {
+                transform: translate(0, 0);
+            }
+            100% {
+                transform: translate(40px, 40px);
+            }
+        }
+        
+        .floating-shapes {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+        
+        .shape {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(40px);
+            opacity: 0.1;
+            animation: floatShape 30s infinite linear;
+        }
+        
+        /* Reduced sizes for mobile */
+        .shape-1 {
+            width: 250px;
+            height: 250px;
+            background: radial-gradient(circle, #2962ff, transparent);
+            top: 5%;
+            left: 5%;
+        }
+        
+        .shape-2 {
+            width: 200px;
+            height: 200px;
+            background: radial-gradient(circle, #ff416c, transparent);
+            top: 70%;
+            right: 5%;
+            animation-delay: -10s;
+        }
+        
+        .shape-3 {
+            width: 150px;
+            height: 150px;
+            background: radial-gradient(circle, #00c6ff, transparent);
+            bottom: 10%;
+            left: 20%;
+            animation-delay: -15s;
+        }
+        
+        @keyframes floatShape {
+            0%, 100% {
+                transform: translate(0, 0) rotate(0deg);
+            }
+            25% {
+                transform: translate(20px, 20px) rotate(90deg);
+            }
+            50% {
+                transform: translate(0, 30px) rotate(180deg);
+            }
+            75% {
+                transform: translate(-20px, 20px) rotate(270deg);
+            }
+        }
+        
+        /* Main Container - Mobile First */
+        .container {
+            width: 100%;
+            max-width: 100%;
+            margin: 0 auto;
+            padding: 16px;
+            position: relative;
+            z-index: 1;
+        }
+        
+        /* Header - Mobile Optimized */
+        .header {
+            text-align: center;
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+        }
+        
+        .logo {
+            font-size: clamp(1.8rem, 7vw, 2.5rem);
+            font-weight: 800;
+            background: linear-gradient(45deg, #fff, #888);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            letter-spacing: -0.5px;
+            margin-bottom: 4px;
+            line-height: 1.1;
+            padding: 0 10px;
+        }
+        
+        .subtitle {
+            font-size: clamp(0.75rem, 3.5vw, 0.9rem);
+            color: #888;
+            font-weight: 400;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            margin-top: 4px;
+        }
+        
+        /* WhatsApp Button - Mobile Fixed Position */
+        .whatsapp-btn {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #25D366;
+            color: white;
+            border: none;
+            padding: 14px 22px;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+            box-shadow: 0 6px 20px rgba(37, 211, 102, 0.4);
+            transition: all 0.3s;
+            z-index: 1000;
+            white-space: nowrap;
+        }
+        
+        .whatsapp-btn:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 10px 25px rgba(37, 211, 102, 0.5);
+            background: #128C7E;
+        }
+        
+        /* WhatsApp Popup Modal */
+        .whatsapp-popup {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .whatsapp-popup-content {
+            background: rgba(15, 15, 20, 0.95);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 16px;
+            padding: 30px;
+            max-width: 400px;
+            width: 100%;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7);
+            text-align: center;
+            animation: popupSlideIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        
+        @keyframes popupSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-30px) scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+        
+        .whatsapp-popup-icon {
+            font-size: 3.5rem;
+            color: #25D366;
+            margin-bottom: 15px;
+            animation: pulseIcon 2s infinite;
+        }
+        
+        @keyframes pulseIcon {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.1);
+            }
+        }
+        
+        .whatsapp-popup h3 {
+            font-size: 1.4rem;
+            margin-bottom: 10px;
+            color: #fff;
+        }
+        
+        .whatsapp-popup p {
+            color: #aaa;
+            margin-bottom: 25px;
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+        
+        .whatsapp-popup-buttons {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+        }
+        
+        .whatsapp-popup-btn {
+            flex: 1;
+            padding: 14px;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: none;
+            font-size: 0.95rem;
+        }
+        
+        .whatsapp-popup-primary {
+            background: #25D366;
+            color: white;
+        }
+        
+        .whatsapp-popup-secondary {
+            background: rgba(255, 255, 255, 0.12);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .whatsapp-popup-close {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: none;
+            border: none;
+            color: #888;
+            font-size: 1.5rem;
+            cursor: pointer;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: all 0.3s;
+        }
+        
+        .whatsapp-popup-close:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+        }
+        
+        /* Main Card - Mobile Optimized */
+        .main-card {
+            background: rgba(15, 15, 20, 0.85);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border-radius: 16px;
+            padding: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            margin-bottom: 20px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+            width: 100%;
+            overflow: hidden;
+        }
+        
+        /* Single Column Layout for Mobile */
+        .account-section, .messages-section {
+            margin-bottom: 24px;
+            background: rgba(20, 20, 25, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 20px;
+        }
+        
+        .section-title {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #888;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .section-title i {
+            color: #fff;
+            font-size: 1rem;
+        }
+        
+        /* Email Display - Mobile Optimized */
+        .email-display-container {
+            margin-bottom: 20px;
+        }
+        
+        .email-display {
+            background: rgba(10, 10, 15, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 16px;
+            color: #fff;
+            font-size: 0.95rem;
+            line-height: 1.5;
+            margin-bottom: 12px;
+            position: relative;
+            word-break: break-all;
+            overflow-wrap: break-word;
+        }
+        
+        .email-text {
+            font-family: 'Monaco', 'Courier New', monospace;
+            color: #c0c0c0; /* Silver color for email text */
+            font-weight: 500;
+            font-size: 0.9rem;
+            padding-right: 70px;
+        }
+        
+        .copy-btn {
+            position: absolute;
+            top: 50%;
+            right: 12px;
+            transform: translateY(-50%);
+            background: rgba(255, 255, 255, 0.12);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 8px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            white-space: nowrap;
+        }
+        
+        .password-display {
+            background: rgba(10, 10, 15, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 12px 16px;
+            font-size: 0.85rem;
+            color: #888;
+            display: none;
+        }
+        
+        .password-text {
+            font-family: 'Monaco', 'Courier New', monospace;
+            color: #25D366;
+            margin-left: 8px;
+            font-size: 0.85rem;
+        }
+        
+        /* Action Buttons - Stack on Mobile */
+        .action-buttons {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .btn {
+            padding: 16px 20px;
+            border: none;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+            width: 100%;
+        }
+        
+        .btn::after {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: -100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transition: 0.5s;
+        }
+        
+        .btn:hover::after {
+            left: 100%;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #3b82f6 0%, #1e40af 100%);
+            color: white;
+        }
+        
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.12);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .btn-danger {
+            background: rgba(239, 68, 68, 0.2);
+            color: #ef4444;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+        
+        .btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+        
+        /* Stats - Vertical on Mobile */
+        .stats {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            font-size: 0.85rem;
+            color: #888;
+        }
+        
+        .stat-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .stats-value {
+            color: #fff;
+            background: rgba(10, 10, 15, 0.8);
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-family: 'Monaco', 'Courier New', monospace;
+            font-size: 0.85rem;
+        }
+        
+        /* Messages Header */
+        .messages-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .refresh-btn {
+            background: rgba(255, 255, 255, 0.12);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 10px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            white-space: nowrap;
+        }
+        
+        .refresh-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+        
+        /* Advanced Refresh Animation */
+        .refresh-icon-container {
+            position: relative;
+            width: 18px;
+            height: 18px;
+        }
+        
+        .double-bounce {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background-color: #fff;
+            opacity: 0.6;
+            position: absolute;
+            top: 0;
+            left: 0;
+            animation: doubleBounce 2.0s infinite ease-in-out;
+        }
+        
+        .double-bounce2 {
+            animation-delay: -1.0s;
+        }
+        
+        @keyframes doubleBounce {
+            0%, 100% { 
+                transform: scale(0.0);
+                opacity: 0.6;
+            }
+            50% { 
+                transform: scale(1.0);
+                opacity: 0.3;
+            }
+        }
+        
+        /* Message List - Mobile Optimized */
+        .message-list {
+            max-height: 400px;
+            overflow-y: auto;
+            padding-right: 8px;
+            -webkit-overflow-scrolling: touch;
+        }
+        
+        .message-list::-webkit-scrollbar {
+            width: 6px;
+        }
+        
+        .message-list::-webkit-scrollbar-track {
+            background: rgba(20, 20, 25, 0.6);
+            border-radius: 4px;
+        }
+        
+        .message-list::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 4px;
+        }
+        
+        .message-item {
+            background: rgba(10, 10, 15, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .message-item:hover, .message-item:active {
+            background: rgba(20, 20, 25, 0.9);
+            transform: translateY(-2px);
+        }
+        
+        .message-item.unread {
+            border-left: 4px solid #25D366;
+        }
+        
+        .message-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        
+        .message-sender {
+            font-weight: 600;
+            color: #fff;
+            font-size: 0.95rem;
+            max-width: 60%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        
+        .message-date {
+            color: #888;
+            font-size: 0.75rem;
+            background: rgba(10, 10, 15, 0.8);
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-family: 'Monaco', 'Courier New', monospace;
+        }
+        
+        .message-subject {
+            font-weight: 600;
+            color: #fff;
+            margin-bottom: 8px;
+            font-size: 0.95rem;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        
+        .message-preview {
+            color: #888;
+            font-size: 0.85rem;
+            line-height: 1.4;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        
+        /* Status Messages */
+        .status-message {
+            padding: 14px 16px;
+            border-radius: 12px;
+            margin-bottom: 16px;
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            font-weight: 500;
+            font-size: 0.9rem;
+            animation: slideIn 0.3s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .status-message.success {
+            background: rgba(37, 211, 102, 0.15);
+            color: #25D366;
+            border: 1px solid rgba(37, 211, 102, 0.3);
+        }
+        
+        .status-message.error {
+            background: rgba(239, 68, 68, 0.15);
+            color: #ef4444;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+        
+        .status-message.processing {
+            background: rgba(59, 130, 246, 0.15);
+            color: #3b82f6;
+            border: 1px solid rgba(59, 130, 246, 0.3);
+        }
+        
+        .status-icon {
+            font-size: 1rem;
+            margin-right: 10px;
+        }
+        
+        .close-status {
+            background: none;
+            border: none;
+            color: inherit;
+            cursor: pointer;
+            font-size: 1.2rem;
+            opacity: 0.7;
+            padding: 0 4px;
+            margin-left: 10px;
+        }
+        
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #666;
+        }
+        
+        .empty-state i {
+            font-size: 2.5rem;
+            margin-bottom: 16px;
+            opacity: 0.5;
+        }
+        
+        /* Modal - Mobile Full Screen */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            z-index: 1000;
+            -webkit-overflow-scrolling: touch;
+            overflow-y: auto;
+        }
+        
+        .modal-content {
+            background: rgba(15, 15, 20, 0.95);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+            position: relative;
+            border: none;
+            width: 100%;
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            color: #fff;
+            position: sticky;
+            top: 0;
+            background: rgba(15, 15, 20, 0.95);
+            z-index: 2;
+        }
+        
+        .modal-header h3 {
+            font-size: 1.1rem;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            max-width: 80%;
+        }
+        
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.8rem;
+            cursor: pointer;
+            color: #fff;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+        
+        .message-content {
+            line-height: 1.6;
+            color: #fff;
+            font-size: 0.95rem;
+        }
+        
+        .message-content p {
+            margin-bottom: 12px;
+            color: #fff;
+        }
+        
+        .message-content strong {
+            color: #888;
+            font-weight: 600;
+        }
+        
+        /* Loading Spinner */
+        .loading {
+            display: inline-block;
+            width: 18px;
+            height: 18px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 0.8s linear infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 24px 0 20px;
+            color: #666;
+            font-size: 0.8rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            margin-top: 30px;
+        }
+        
+        .powered-by {
+            font-size: 0.9rem;
+            color: #fff;
+            margin-bottom: 6px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+        
+        /* Tablet and Desktop Responsive */
+        @media (min-width: 768px) {
+            .container {
+                padding: 24px;
+                max-width: 1200px;
+            }
+            
+            .main-card {
+                padding: 30px;
+                border-radius: 20px;
+            }
+            
+            .action-buttons {
+                grid-template-columns: repeat(3, 1fr);
+                gap: 12px;
+            }
+            
+            .account-section, .messages-section {
+                padding: 24px;
+            }
+            
+            .stats {
+                flex-direction: row;
+                justify-content: space-between;
+            }
+            
+            .modal-content {
+                margin: 40px auto;
+                min-height: auto;
+                max-width: 650px;
+                max-height: 85vh;
+                border-radius: 16px;
+                padding: 30px;
+            }
+        }
+        
+        /* Large Mobile Devices (Landscape) */
+        @media (max-width: 767px) and (orientation: landscape) {
+            .message-list {
+                max-height: 200px;
+            }
+            
+            .header {
+                margin-bottom: 16px;
+            }
+        }
+        
+        /* Prevent text selection on buttons */
+        .btn, .copy-btn, .refresh-btn, .close-btn {
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        
+        /* Touch-friendly tap targets */
+        @media (max-width: 768px) {
+            .btn, .copy-btn, .refresh-btn {
+                min-height: 48px;
+            }
+            
+            .message-item {
+                min-height: 60px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Background -->
+    <div class="background-container">
+        <div class="grid-lines"></div>
+        <div class="floating-shapes">
+            <div class="shape shape-1"></div>
+            <div class="shape shape-2"></div>
+            <div class="shape shape-3"></div>
+        </div>
+    </div>
+    
+    <!-- WhatsApp Button -->
+    <a href="https://whatsapp.com/channel/0029Vb7bRaeAYlUTWchwPV44" target="_blank" class="whatsapp-btn">
+        <i class="fab fa-whatsapp"></i>
+        WhatsApp
+    </a>
+    
+    <!-- WhatsApp Popup (First time only) -->
+    <div class="whatsapp-popup" id="whatsappPopup">
+        <div class="whatsapp-popup-content">
+            <button class="whatsapp-popup-close" id="closeWhatsappPopup">&times;</button>
+            <div class="whatsapp-popup-icon">
+                <i class="fab fa-whatsapp"></i>
+            </div>
+            <h3>Join Our WhatsApp Channel!</h3>
+            <p>Stay updated with the latest features, tips, and announcements from T-Mail Disposable Email Service.</p>
+            <div class="whatsapp-popup-buttons">
+                <button class="whatsapp-popup-btn whatsapp-popup-secondary" id="dontShowAgainBtn">
+                    Don't Show Again
+                </button>
+                <button class="whatsapp-popup-btn whatsapp-popup-primary" id="joinWhatsappBtn">
+                    <i class="fab fa-whatsapp"></i> Join Channel
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">T-Mail-PRO</div>
+            <div class="subtitle">Disposable Email Service • Fast & Secure</div>
+        </header>
+        
+        <!-- Main Content -->
+        <main class="main-card">
+            <!-- Status Messages -->
+            <div id="statusMessage" class="status-message success">
+                <div class="status-content">
+                    <i class="status-icon fas fa-check-circle"></i>
+                    <span class="status-text">Ready to generate T-Mail</span>
+                </div>
+                <button class="close-status">×</button>
+            </div>
+            
+            <!-- Error Messages -->
+            <div id="errorMessage" class="status-message error" style="display: none;">
+                <div class="status-content">
+                    <i class="status-icon fas fa-exclamation-circle"></i>
+                    <span class="status-text"></span>
+                </div>
+                <button class="close-status">×</button>
+            </div>
+            
+            <!-- Account Section -->
+            <div class="account-section">
+                <div class="section-title">
+                    <i class="fas fa-user-circle"></i>
+                    Account Control
+                </div>
+                
+                <div class="email-display-container">
+                    <div class="email-display">
+                        <div class="email-text" id="emailText">No email generated yet</div>
+                        <button class="copy-btn" id="copyEmailBtn" style="display: none;">
+                            <i class="fas fa-copy"></i>
+                            Copy
+                        </button>
+                    </div>
+                    <div class="password-display" id="passwordDisplay">
+                        Password: <span class="password-text" id="passwordText"></span>
+                    </div>
+                </div>
+                
+                <div class="action-buttons">
+                    <button class="btn btn-primary" id="createAccountBtn">
+                        <i class="fas fa-bolt"></i>
+                        Generate T-Mail
+                    </button>
+                    <button class="btn btn-secondary" id="getDomainsBtn">
+                        <i class="fas fa-globe"></i>
+                        Get Domains
+                    </button>
+                    <button class="btn btn-danger" id="deleteAccountBtn" disabled>
+                        <i class="fas fa-trash"></i>
+                        Delete Account
+                    </button>
+                </div>
+                
+                <div class="stats">
+                    <div class="stat-item">
+                        <span>Messages:</span>
+                        <span class="stats-value" id="messageCount">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span>Account ID:</span>
+                        <span class="stats-value" id="accountId">None</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Messages Section -->
+            <div class="messages-section">
+                <div class="messages-header">
+                    <div class="section-title">
+                        <i class="fas fa-inbox"></i>
+                        Inbox
+                    </div>
+                    <button class="refresh-btn" id="refreshMessagesBtn" disabled>
+                        <div class="refresh-icon-container">
+                            <div class="double-bounce"></div>
+                            <div class="double-bounce double-bounce2"></div>
+                        </div>
+                        Refresh
+                    </button>
+                </div>
+                
+                <div class="message-list" id="messageList">
+                    <div class="empty-state">
+                        <i class="fas fa-envelope-open"></i>
+                        <p>No messages yet. Generate a T-Mail to start receiving emails.</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+        
+        <!-- Footer -->
+        <footer class="footer">
+            <div class="powered-by">POWERED BY M1 HACKS</div>
+            <p>Professional Disposable Email Service</p>
+            <p>Join our WhatsApp Channel for updates</p>
+        </footer>
+    </div>
+    
+    <!-- Message Modal -->
+    <div class="modal" id="messageModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalSubject">Message</h3>
+                <button class="close-btn" id="closeModalBtn">&times;</button>
+            </div>
+            <div id="modalContent" class="message-content">
+                Select a message to view its content.
+            </div>
+        </div>
+    </div>
+
+    <!-- Font Awesome -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"></script>
+    
+    <script>
+        const BASE_URL = 'https://api.mail.tm';
+        let currentAccount = null;
+        let currentToken = null;
+        let currentPassword = null;
+        let refreshInterval = null;
+        let whatsappPopupShown = localStorage.getItem('whatsappPopupShown') === 'true';
+        
+        // DOM Elements
+        const elements = {
+            createAccountBtn: document.getElementById('createAccountBtn'),
+            getDomainsBtn: document.getElementById('getDomainsBtn'),
+            deleteAccountBtn: document.getElementById('deleteAccountBtn'),
+            refreshMessagesBtn: document.getElementById('refreshMessagesBtn'),
+            closeModalBtn: document.getElementById('closeModalBtn'),
+            copyEmailBtn: document.getElementById('copyEmailBtn'),
+            emailText: document.getElementById('emailText'),
+            passwordDisplay: document.getElementById('passwordDisplay'),
+            passwordText: document.getElementById('passwordText'),
+            messageList: document.getElementById('messageList'),
+            statusMessage: document.getElementById('statusMessage'),
+            errorMessage: document.getElementById('errorMessage'),
+            messageModal: document.getElementById('messageModal'),
+            modalSubject: document.getElementById('modalSubject'),
+            modalContent: document.getElementById('modalContent'),
+            messageCount: document.getElementById('messageCount'),
+            accountId: document.getElementById('accountId'),
+            whatsappPopup: document.getElementById('whatsappPopup'),
+            closeWhatsappPopup: document.getElementById('closeWhatsappPopup'),
+            dontShowAgainBtn: document.getElementById('dontShowAgainBtn'),
+            joinWhatsappBtn: document.getElementById('joinWhatsappBtn')
+        };
+        
+        // Show WhatsApp Popup (first time only)
+        function showWhatsappPopup() {
+            if (!whatsappPopupShown) {
+                setTimeout(() => {
+                    elements.whatsappPopup.style.display = 'flex';
+                }, 1000);
+            }
+        }
+        
+        // Close WhatsApp Popup
+        elements.closeWhatsappPopup.addEventListener('click', () => {
+            elements.whatsappPopup.style.display = 'none';
+            localStorage.setItem('whatsappPopupShown', 'true');
+            whatsappPopupShown = true;
+        });
+        
+        // Don't show again button
+        elements.dontShowAgainBtn.addEventListener('click', () => {
+            elements.whatsappPopup.style.display = 'none';
+            localStorage.setItem('whatsappPopupShown', 'true');
+            whatsappPopupShown = true;
+        });
+        
+        // Join WhatsApp button
+        elements.joinWhatsappBtn.addEventListener('click', () => {
+            window.open('https://whatsapp.com/channel/0029Vb7bRaeAYlUTWchwPV44', '_blank');
+            localStorage.setItem('whatsappPopupShown', 'true');
+            whatsappPopupShown = true;
+            elements.whatsappPopup.style.display = 'none';
+        });
+        
+        // Show error message
+        function showError(message) {
+            console.error('Error:', message);
+            const errorText = elements.errorMessage.querySelector('.status-text');
+            errorText.textContent = message;
+            elements.errorMessage.style.display = 'flex';
+            setTimeout(() => {
+                elements.errorMessage.style.display = 'none';
+            }, 5000);
+        }
+        
+        // Show status message
+        function showStatus(message, type = 'success') {
+            const statusText = elements.statusMessage.querySelector('.status-text');
+            const statusIcon = elements.statusMessage.querySelector('.status-icon');
+            
+            statusText.textContent = message;
+            elements.statusMessage.className = `status-message ${type}`;
+            
+            if (type === 'success') {
+                statusIcon.className = 'status-icon fas fa-check-circle';
+            } else if (type === 'error') {
+                statusIcon.className = 'status-icon fas fa-exclamation-circle';
+            } else if (type === 'processing') {
+                statusIcon.className = 'status-icon fas fa-sync-alt loading';
+            }
+            
+            elements.statusMessage.style.display = 'flex';
+            
+            if (type === 'success') {
+                setTimeout(() => {
+                    elements.statusMessage.style.display = 'none';
+                }, 4000);
+            }
+        }
+        
+        // Close status messages
+        document.querySelectorAll('.close-status').forEach(btn => {
+            btn.addEventListener('click', function() {
+                this.closest('.status-message').style.display = 'none';
+            });
+        });
+        
+        // Start refresh animation
+        function startRefreshAnimation() {
+            const bounceElements = document.querySelectorAll('.double-bounce');
+            bounceElements.forEach(el => {
+                el.style.animationPlayState = 'running';
+            });
+        }
+        
+        // Stop refresh animation
+        function stopRefreshAnimation() {
+            const bounceElements = document.querySelectorAll('.double-bounce');
+            bounceElements.forEach(el => {
+                el.style.animationPlayState = 'paused';
+            });
+        }
+        
+        // API Functions
+        async function getDomains() {
+            try {
+                showStatus('Fetching domains...', 'processing');
+                console.log('Fetching domains...');
+                const response = await fetch(`${BASE_URL}/domains?page=1`);
+                
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    console.error('Domain fetch error:', errorText);
+                    throw new Error(`HTTP ${response.status}: ${errorText}`);
+                }
+                
+                const data = await response.json();
+                console.log('Domains received:', data);
+                
+                if (data && data.length > 0) {
+                    return data;
+                } else if (data['hydra:member'] && data['hydra:member'].length > 0) {
+                    return data['hydra:member'];
+                } else {
+                    throw new Error('No domains available in response');
+                }
+            } catch (error) {
+                showError('Error fetching domains: ' + error.message);
+                console.error('Full domain error:', error);
+                return null;
+            }
+        }
+        
+        async function createAccount(domain) {
+            const username = Math.random().toString(36).substring(2, 12);
+            const password = Math.random().toString(36).substring(2) + Math.random().toString(36).toUpperCase().substring(2, 6);
+            const address = `${username}@${domain}`;
+            
+            const accountData = {
+                address: address,
+                password: password
+            };
+            
+            console.log('Creating account with data:', { ...accountData, password: '***hidden***' });
+            
+            try {
+                const response = await fetch(`${BASE_URL}/accounts`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify(accountData)
+                });
+                
+                const responseText = await response.text();
+                console.log('Account creation response:', response.status, responseText);
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${responseText}`);
+                }
+                
+                const account = JSON.parse(responseText);
+                console.log('Account created successfully:', account);
+                return { account, password };
+            } catch (error) {
+                showError('Error creating account: ' + error.message);
+                console.error('Full account creation error:', error);
+                return null;
+            }
+        }
+        
+        async function getToken(address, password) {
+            console.log('Getting token for:', address);
+            
+            try {
+                const response = await fetch(`${BASE_URL}/token`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        address: address,
+                        password: password
+                    })
+                });
+                
+                const responseText = await response.text();
+                console.log('Token response:', response.status, responseText);
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${responseText}`);
+                }
+                
+                const tokenData = JSON.parse(responseText);
+                console.log('Token received successfully');
+                return tokenData.token;
+            } catch (error) {
+                showError('Error getting token: ' + error.message);
+                console.error('Full token error:', error);
+                return null;
+            }
+        }
+        
+        async function getMessages(token) {
+            console.log('Fetching messages...');
+            
+            try {
+                const response = await fetch(`${BASE_URL}/messages`, {
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Accept': 'application/json'
+                    }
+                });
+                
+                if (!response.ok) {
+                    if (response.status === 401) {
+                        showError('Session expired. Please create a new T-Mail.');
+                        resetUI();
+                        return [];
+                    }
+                    throw new Error(`HTTP ${response.status}: Failed to fetch messages`);
+                }
+                
+                const data = await response.json();
+                console.log('Messages data:', data);
+                
+                if (Array.isArray(data)) {
+                    console.log('Messages received (array format):', data.length);
+                    return data;
+                } else if (data['hydra:member'] && Array.isArray(data['hydra:member'])) {
+                    console.log('Messages received (hydra format):', data['hydra:member'].length);
+                    return data['hydra:member'];
+                } else if (data.messages && Array.isArray(data.messages)) {
+                    console.log('Messages received (messages format):', data.messages.length);
+                    return data.messages;
+                } else {
+                    console.log('No messages found in response');
+                    return [];
+                }
+            } catch (error) {
+                showError('Error fetching messages: ' + error.message);
+                console.error('Full messages error:', error);
+                return [];
+            }
+        }
+        
+        async function getMessageById(id, token) {
+            try {
+                const response = await fetch(`${BASE_URL}/messages/${id}`, {
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Accept': 'application/json'
+                    }
+                });
+                
+                if (!response.ok) {
+                    if (response.status === 404) {
+                        showError('Message not found. It may have been deleted.');
+                        return null;
+                    }
+                    throw new Error('Failed to fetch message');
+                }
+                
+                const message = await response.json();
+                return message;
+            } catch (error) {
+                showError('Error fetching message: ' + error.message);
+                return null;
+            }
+        }
+        
+        async function deleteAccount(accountId, token) {
+            try {
+                const response = await fetch(`${BASE_URL}/accounts/${accountId}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Accept': 'application/json'
+                    }
+                });
+                
+                return response.ok;
+            } catch (error) {
+                showError('Error deleting account: ' + error.message);
+                return false;
+            }
+        }
+        
+        // UI Functions
+        function updateAccountUI(account, token, password) {
+            if (account && token) {
+                currentAccount = account;
+                currentToken = token;
+                currentPassword = password;
+                
+                elements.emailText.textContent = account.address;
+                elements.passwordText.textContent = password;
+                elements.passwordDisplay.style.display = 'block';
+                elements.copyEmailBtn.style.display = 'block';
+                elements.deleteAccountBtn.disabled = false;
+                elements.refreshMessagesBtn.disabled = false;
+                elements.accountId.textContent = account.id ? account.id.substring(0, 8) + '...' : 'N/A';
+                
+                // Add animation to email display
+                elements.emailText.parentElement.style.animation = 'pulse 2s';
+                setTimeout(() => {
+                    elements.emailText.parentElement.style.animation = '';
+                }, 2000);
+                
+                // Start auto-refresh
+                if (refreshInterval) clearInterval(refreshInterval);
+                refreshInterval = setInterval(() => {
+                    if (currentToken) {
+                        startRefreshAnimation();
+                        loadMessages();
+                        setTimeout(stopRefreshAnimation, 1000);
+                    }
+                }, 10000);
+                
+                showStatus('✅ T-Mail generated successfully!');
+                loadMessages();
+                
+                // Auto-copy email to clipboard
+                copyToClipboard(account.address);
+            }
+        }
+        
+        async function loadMessages() {
+            if (!currentToken) return;
+            
+            elements.messageList.innerHTML = '<div class="empty-state"><i class="fas fa-sync-alt loading"></i><p>Loading inbox...</p></div>';
+            
+            const messages = await getMessages(currentToken);
+            elements.messageCount.textContent = messages.length;
+            
+            if (messages.length === 0) {
+                elements.messageList.innerHTML = '<div class="empty-state"><i class="fas fa-envelope-open"></i><p>No messages in inbox yet.</p></div>';
+                return;
+            }
+            
+            elements.messageList.innerHTML = '';
+            // Sort by date (newest first)
+            messages.sort((a, b) => {
+                const dateA = a.createdAt ? new Date(a.createdAt) : new Date();
+                const dateB = b.createdAt ? new Date(b.createdAt) : new Date();
+                return dateB - dateA;
+            });
+            
+            messages.forEach(message => {
+                const messageElement = document.createElement('div');
+                messageElement.className = `message-item ${message.seen ? '' : 'unread'}`;
+                
+                // Extract sender information
+                let fromName = 'Unknown';
+                let fromAddress = 'Unknown';
+                
+                if (message.from) {
+                    if (typeof message.from === 'string') {
+                        fromAddress = message.from;
+                        fromName = message.from.split('@')[0];
+                    } else if (message.from.address) {
+                        fromAddress = message.from.address;
+                        fromName = message.from.name || message.from.address.split('@')[0];
+                    }
+                }
+                
+                // Extract subject and preview
+                const subject = message.subject || 'No Subject';
+                const intro = message.intro || message.text?.substring(0, 100) || 'No preview available';
+                
+                messageElement.innerHTML = `
+                    <div class="message-header">
+                        <div class="message-sender" title="${fromAddress}">${fromName}</div>
+                        <div class="message-date">${formatDate(message.createdAt)}</div>
+                    </div>
+                    <div class="message-subject">${subject}</div>
+                    <div class="message-preview">${intro}</div>
+                `;
+                
+                messageElement.addEventListener('click', () => openMessageModal(message.id || message['@id']?.split('/').pop()));
+                elements.messageList.appendChild(messageElement);
+            });
+        }
+        
+        function formatDate(dateString) {
+            if (!dateString) return 'Unknown';
+            
+            try {
+                const date = new Date(dateString);
+                const now = new Date();
+                const diffMs = now - date;
+                const diffMins = Math.floor(diffMs / 60000);
+                const diffHours = Math.floor(diffMs / 3600000);
+                const diffDays = Math.floor(diffMs / 86400000);
+                
+                if (diffMins < 1) return 'Just now';
+                if (diffMins < 60) return `${diffMins}m ago`;
+                if (diffHours < 24) return `${diffHours}h ago`;
+                if (diffDays < 7) return `${diffDays}d ago`;
+                
+                return date.toLocaleDateString();
+            } catch (error) {
+                return 'Unknown';
+            }
+        }
+        
+        async function openMessageModal(messageId) {
+            if (!messageId) {
+                showError('Cannot open message: No message ID');
+                return;
+            }
+            
+            showStatus('Loading message...', 'processing');
+            const message = await getMessageById(messageId, currentToken);
+            
+            if (!message) {
+                elements.statusMessage.style.display = 'none';
+                return;
+            }
+            
+            elements.modalSubject.textContent = message.subject || 'No Subject';
+            
+            let content = '';
+            
+            // Extract sender information
+            let fromName = 'Unknown';
+            let fromAddress = 'Unknown';
+            if (message.from) {
+                if (typeof message.from === 'string') {
+                    fromAddress = message.from;
+                    fromName = message.from;
+                } else if (message.from.address) {
+                    fromAddress = message.from.address;
+                    fromName = message.from.name || message.from.address;
+                }
+            }
+            
+            // Extract recipient
+            let toAddress = 'Unknown';
+            if (message.to) {
+                if (Array.isArray(message.to) && message.to[0]) {
+                    if (typeof message.to[0] === 'string') {
+                        toAddress = message.to[0];
+                    } else if (message.to[0].address) {
+                        toAddress = message.to[0].address;
+                    }
+                }
+            }
+            
+            content = `<p><strong>From:</strong> ${fromName}</p>
+                      <p><strong>To:</strong> ${toAddress}</p>
+                      <p><strong>Date:</strong> ${message.createdAt ? new Date(message.createdAt).toLocaleString() : 'Unknown'}</p>
+                      <hr style="margin: 20px 0; border: none; border-top: 1px solid rgba(255,255,255,0.1)">`;
+            
+            if (message.text) {
+                content += `<div style="white-space: pre-wrap; margin-top: 20px; padding: 16px; background: rgba(10,10,15,0.8); border-radius: 8px; border: 1px solid rgba(255,255,255,0.1); font-size: 0.95rem; line-height: 1.6;">${message.text}</div>`;
+            } else if (message.html) {
+                content += `<div style="margin-top: 20px; padding: 16px; background: rgba(10,10,15,0.8); border-radius: 8px; border: 1px solid rgba(255,255,255,0.1); font-size: 0.95rem; line-height: 1.6;">${message.html}</div>`;
+            } else if (message.body) {
+                content += `<div style="white-space: pre-wrap; margin-top: 20px; padding: 16px; background: rgba(10,10,15,0.8); border-radius: 8px; border: 1px solid rgba(255,255,255,0.1); font-size: 0.95rem; line-height: 1.6;">${message.body}</div>`;
+            } else {
+                content += `<div style="margin-top: 20px; padding: 16px; color: #888; font-style: italic; background: rgba(10,10,15,0.8); border-radius: 8px; border: 1px solid rgba(255,255,255,0.1);">No message content available</div>`;
+            }
+            
+            elements.modalContent.innerHTML = content;
+            elements.messageModal.style.display = 'block';
+            elements.statusMessage.style.display = 'none';
+        }
+        
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text).then(() => {
+                showStatus('✅ T-Mail copied to clipboard!');
+            }).catch(err => {
+                console.error('Failed to copy: ', err);
+                showError('Failed to copy to clipboard');
+            });
+        }
+        
+        // Event Listeners
+        elements.createAccountBtn.addEventListener('click', async () => {
+            showStatus('Generating T-Mail...', 'processing');
+            elements.createAccountBtn.disabled = true;
+            elements.createAccountBtn.innerHTML = '<i class="fas fa-sync-alt loading"></i> Generating...';
+            
+            // Show WhatsApp popup on first email generation
+            if (!whatsappPopupShown) {
+                showWhatsappPopup();
+            }
+            
+            const domains = await getDomains();
+            if (!domains || domains.length === 0) {
+                showError('No domains available. Please try again.');
+                elements.createAccountBtn.disabled = false;
+                elements.createAccountBtn.innerHTML = '<i class="fas fa-bolt"></i> Generate T-Mail';
+                return;
+            }
+            
+            // Select a random domain
+            const randomDomain = domains[Math.floor(Math.random() * domains.length)];
+            const domain = randomDomain.domain || randomDomain['@id']?.split('/').pop();
+            
+            if (!domain) {
+                showError('Invalid domain received');
+                elements.createAccountBtn.disabled = false;
+                elements.createAccountBtn.innerHTML = '<i class="fas fa-bolt"></i> Generate T-Mail';
+                return;
+            }
+            
+            console.log('Selected domain:', domain);
+            
+            const result = await createAccount(domain);
+            if (!result) {
+                elements.createAccountBtn.disabled = false;
+                elements.createAccountBtn.innerHTML = '<i class="fas fa-bolt"></i> Generate T-Mail';
+                return;
+            }
+            
+            const { account, password } = result;
+            const token = await getToken(account.address, password);
+            
+            if (token) {
+                updateAccountUI(account, token, password);
+            } else {
+                showError('Failed to authenticate. Please try again.');
+            }
+            
+            elements.createAccountBtn.disabled = false;
+            elements.createAccountBtn.innerHTML = '<i class="fas fa-bolt"></i> Generate T-Mail';
+        });
+        
+        elements.getDomainsBtn.addEventListener('click', async () => {
+            elements.getDomainsBtn.disabled = true;
+            elements.getDomainsBtn.innerHTML = '<i class="fas fa-sync-alt loading"></i> Fetching...';
+            
+            const domains = await getDomains();
+            if (domains) {
+                const domainList = domains.map(d => d.domain || d['@id']?.split('/').pop()).filter(d => d).slice(0, 3).join(', ');
+                showStatus(`🌐 Domains: ${domainList}${domains.length > 3 ? '...' : ''}`);
+            }
+            
+            elements.getDomainsBtn.disabled = false;
+            elements.getDomainsBtn.innerHTML = '<i class="fas fa-globe"></i> Get Domains';
+        });
+        
+        elements.deleteAccountBtn.addEventListener('click', async () => {
+            if (!currentAccount || !currentToken) return;
+            
+            if (confirm('Are you sure you want to delete this T-Mail? All messages will be lost.')) {
+                const success = await deleteAccount(currentAccount.id, currentToken);
+                if (success) {
+                    showStatus('🗑️ T-Mail deleted successfully');
+                    resetUI();
+                }
+            }
+        });
+        
+        elements.refreshMessagesBtn.addEventListener('click', () => {
+            startRefreshAnimation();
+            showStatus('Refreshing inbox...', 'processing');
+            loadMessages();
+            setTimeout(() => {
+                stopRefreshAnimation();
+                elements.statusMessage.style.display = 'none';
+            }, 1000);
+        });
+        
+        elements.copyEmailBtn.addEventListener('click', () => {
+            if (currentAccount) {
+                copyToClipboard(currentAccount.address);
+            }
+        });
+        
+        elements.closeModalBtn.addEventListener('click', () => {
+            elements.messageModal.style.display = 'none';
+        });
+        
+        window.addEventListener('click', (event) => {
+            if (event.target === elements.messageModal) {
+                elements.messageModal.style.display = 'none';
+            }
+        });
+        
+        function resetUI() {
+            currentAccount = null;
+            currentToken = null;
+            currentPassword = null;
+            
+            if (refreshInterval) {
+                clearInterval(refreshInterval);
+                refreshInterval = null;
+            }
+            
+            elements.emailText.textContent = 'No email generated yet';
+            elements.passwordDisplay.style.display = 'none';
+            elements.copyEmailBtn.style.display = 'none';
+            elements.deleteAccountBtn.disabled = true;
+            elements.refreshMessagesBtn.disabled = true;
+            elements.messageList.innerHTML = '<div class="empty-state"><i class="fas fa-envelope-open"></i><p>No messages yet. Generate a T-Mail to start receiving emails.</p></div>';
+            elements.messageCount.textContent = '0';
+            elements.accountId.textContent = 'None';
+            elements.createAccountBtn.disabled = false;
+            elements.createAccountBtn.innerHTML = '<i class="fas fa-bolt"></i> Generate T-Mail';
+            stopRefreshAnimation();
+            
+            showStatus('Ready to generate T-Mail');
+        }
+        
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            resetUI();
+            stopRefreshAnimation(); // Start with animation paused
+            
+            // Fix for mobile viewport height
+            function setVH() {
+                let vh = window.innerHeight * 0.01;
+                document.documentElement.style.setProperty('--vh', `${vh}px`);
+            }
+            
+            setVH();
+            window.addEventListener('resize', setVH);
+            window.addEventListener('orientationchange', setVH);
+            
+            console.log('T-Mail Tool Loaded');
+        });
+    </script>
+</body>
+</html>
